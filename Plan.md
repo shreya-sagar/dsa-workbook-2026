@@ -1,0 +1,5 @@
+- Core Java for the Impatient, 4th Edition
+- Pro Spring 6: An In-Depth Guide to the Spring Framework
+- Fundamentals of Software Architecture, 2nd Edition
+- Kubernetes: Up and Running, 3rd Edition
+- MongoDB: The Definitive Guide, 3rd Edition
