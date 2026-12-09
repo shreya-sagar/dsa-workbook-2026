@@ -1,5 +1,6 @@
 - If both operands are integers, Java performs integer division. Cast at least one operand to double before division when you need a fractional result.
-
+- An integer division by zero gives rise to an exception which, if not caught, will terminate your program.
+- A floating-point division by zero yields an infinite value or NaN, without causing an exception.
 
 ## `var` — Local Variable Type Inference (Java 10)
 
