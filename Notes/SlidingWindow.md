@@ -1,102 +1,106 @@
 # Sliding Window — DSA Patterns
 
-## What Is Sliding Window?
+## 1. What Is Sliding Window?
 
-Sliding Window is a technique used to solve problems involving **contiguous subarrays or substrings**.
+Sliding Window is a technique for problems involving **contiguous subarrays or substrings**.
 
-Instead of recalculating values for every possible subarray, we maintain a window and reuse information as it moves.
+Maintain a window and update its state as the window moves, instead of recalculating every possible subarray from scratch.
 
 **Core idea:**
-- Expand the window by adding a new element.
-- Remove elements that are no longer part of the window.
-- Reuse the previous window's calculation.
+- Expand the window by adding an element.
+- Remove elements that leave the window.
+- Reuse the maintained state to update the answer.
 
-It often reduces time complexity from `O(n*k)` or `O(n^2)` to `O(n)`.
+This can reduce brute-force solutions such as `O(n*k)` or `O(n^2)` to `O(n)`.
 
 ---
 
-# Types of Sliding Window
+## 2. Types of Sliding Window
 
-## 1. Fixed-Size Sliding Window
+### 2.1 Fixed-Size Window
 
-The window size is given and remains constant.
+The window always contains exactly `k` elements.
 
-**Problem clues:**
-- Subarray/substring of size `k`
-- Length exactly `k`
-- Maximum/minimum sum of `k` elements
-- Maximum average of `k` elements
+**Common clues:**
+- Subarray or substring of length `k`
+- Maximum/minimum sum or average of `k` elements
+- Count of a property in every substring of length `k`
 
-### Approach
+**Approach:**
+1. Build the first window.
+2. Add the incoming element.
+3. Remove the outgoing element.
+4. Update the answer.
 
-1. Calculate the first window.
-2. Move the window one position at a time.
-3. Add the incoming element.
-4. Remove the outgoing element.
-5. Update the answer.
-
-**Core Formula:**
+**Core update:**
 ```java
-windowSum = windowSum + incoming - outgoing;
+windowState += incoming;
+windowState -= outgoing;
 ```
 
-**Complexity:**
-- Time: `O(n)`
-- Space: `O(1)` for simple window calculations.
+For a sum:
 
----
+```java
+windowSum += nums[right] - nums[right - k];
+```
 
-## 2. Variable-Size Sliding Window
+**Typical complexity:** `O(n)` time. Auxiliary space depends on the state being maintained.
 
-The window size changes depending on a condition.
+### 2.2 Variable-Size Window
 
-**Problem clues:**
-- Longest substring/subarray satisfying a condition
-- Smallest subarray satisfying a condition
+The window grows and shrinks according to a condition.
+
+**Common clues:**
+- Longest valid substring or subarray
+- Smallest window satisfying a condition
 - At most `k` distinct elements
-- No repeating characters
+- No repeated characters
 
-### Approach
+**Pointer roles:**
+- `right` expands the window.
+- `left` shrinks the window.
+- The current window is `[left, right]`.
 
-1. Expand the window using `right`.
-2. Add the incoming element to the window state.
-3. Check whether the window is valid.
-4. Shrink from the left while the window is invalid.
-5. Update the answer.
+**General flow:**
 
-### Pointer Roles
-
-- `right`: Expands the window.
-- `left`: Shrinks the window.
-- Window: `[left, right]`
-
-**General Flow:**
+```text
+Expand → Check validity → Shrink if needed → Update answer
 ```
-Expand → Check condition → Shrink → Update answer
-```
+
+**Longest valid window:**
+1. Expand `right`.
+2. Shrink while the window is invalid.
+3. Update the maximum length while the window is valid.
+
+**Shortest valid window:**
+1. Expand `right`.
+2. Once the window is valid, update the minimum answer.
+3. Shrink `left` while the window remains valid.
+
+> The exact order of shrinking and updating depends on whether the problem asks for the longest valid or shortest valid window.
 
 ---
 
-# Problem 1: Maximum Average Subarray I — LC 643
+## 3. Completed Problem
 
-**Pattern:** Fixed-Size Sliding Window
+### LC 643 — Maximum Average Subarray I
 
-**Problem:** Find the maximum average of a contiguous subarray of length `k`.
+**Pattern:** Fixed-Size Window — Running Sum
+
+**Problem:** Find the maximum average among all contiguous subarrays of length `k`.
 
 **Constraints:**
 - `1 <= k <= nums.length <= 10^5`
 - `-10^4 <= nums[i] <= 10^4`
 
-### Observations
+**Observations:**
+- The window size is fixed at `k`.
+- Since every candidate window has the same length, maximizing the average is equivalent to maximizing the sum.
+- Build the first window once.
+- For each move, add the incoming element and remove the outgoing element.
 
-- The window size is fixed.
-- Since `k` is constant, maximizing average means maximizing sum.
-- Calculate the first window sum.
-- Slide by adding the incoming element and removing the outgoing element.
+**Key snippets — build the first window:**
 
-### Key Snippets
-
-**Build the first window:**
 ```java
 for (int i = 0; i < k; i++) {
     sum += nums[i];
@@ -104,83 +108,119 @@ for (int i = 0; i < k; i++) {
 ```
 
 **Slide the window:**
+
 ```java
-sum = sum - nums[i - k] + nums[i];
+sum += nums[i] - nums[i - k];
 maxSum = Math.max(maxSum, sum);
 ```
 
-**Return average:**
+**Return the average:**
+
 ```java
 (double) maxSum / k
 ```
 
-Cast before division to avoid integer division.
+Cast before division so Java performs floating-point division rather than integer division.
 
-### Complexity
-
+**Complexity:**
 - Time: `O(n)`
-- Space: `O(1)`
+- Auxiliary space: `O(1)`
 
 ---
 
-# Fixed-Size Window — Recognition
+## 4. Problem Roadmap
 
-Ask yourself:
+Solve these in order. Each problem is listed once.
 
-1. Is the problem about a contiguous subarray or substring?
-2. Is the window size fixed (`k`)?
-3. Can I reuse the previous window's calculation?
+### Phase 1 — Fixed-Size Window
 
-If yes, consider Fixed-Size Sliding Window.
+| # | Problem | LeetCode | Main pattern | Difficulty |
+|---|---|---:|---|---|
+| 1 | Maximum Average Subarray I | [643](https://leetcode.com/problems/maximum-average-subarray-i/) | Running sum | Easy |
+| 2 | Maximum Number of Vowels in a Substring of Given Length | [1456](https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/) | Running count | Medium |
+| 3 | Contains Duplicate II — HashSet approach | [219](https://leetcode.com/problems/contains-duplicate-ii/) | Window + HashSet | Easy |
+| 4 | Permutation in String | [567](https://leetcode.com/problems/permutation-in-string/) | Frequency array | Medium |
+| 5 | Find All Anagrams in a String | [438](https://leetcode.com/problems/find-all-anagrams-in-a-string/) | Frequency array | Medium |
+
+### Phase 2 — Variable-Size Window Fundamentals
+
+| # | Problem | LeetCode | Main pattern | Difficulty |
+|---|---|---:|---|---|
+| 6 | Longest Substring Without Repeating Characters | [3](https://leetcode.com/problems/longest-substring-without-repeating-characters/) | Set + variable window | Medium |
+| 7 | Minimum Size Subarray Sum | [209](https://leetcode.com/problems/minimum-size-subarray-sum/) | Shrink to minimize | Medium |
+| 8 | Max Consecutive Ones III | [1004](https://leetcode.com/problems/max-consecutive-ones-iii/) | At most `k` invalid elements | Medium |
+| 9 | Fruit Into Baskets | [904](https://leetcode.com/problems/fruit-into-baskets/) | At most 2 distinct values | Medium |
+| 10 | Longest Substring with At Most K Distinct Characters | [340](https://leetcode.com/problems/longest-substring-with-at-most-k-distinct-characters/) | Frequency map | Medium |
+
+### Phase 3 — Frequency-Based Windows
+
+| # | Problem | LeetCode | Main pattern | Difficulty |
+|---|---|---:|---|---|
+| 11 | Longest Repeating Character Replacement | [424](https://leetcode.com/problems/longest-repeating-character-replacement/) | Frequency map + replacement budget | Medium |
+
+### Phase 4 — Advanced Windows and Counting
+
+| # | Problem | LeetCode | Main pattern | Difficulty |
+|---|---|---:|---|---|
+| 12 | Minimum Window Substring | [76](https://leetcode.com/problems/minimum-window-substring/) | Frequency map + minimum valid window | Hard |
+| 13 | Sliding Window Maximum | [239](https://leetcode.com/problems/sliding-window-maximum/) | Monotonic deque | Hard |
+| 14 | Subarrays with K Different Integers | [992](https://leetcode.com/problems/subarrays-with-k-different-integers/) | `AtMost(k) - AtMost(k-1)` | Hard |
+| 15 | Minimum Window Subsequence | [727](https://leetcode.com/problems/minimum-window-subsequence/) | Advanced two-pointer window | Hard |
+| 16 | Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit | [1438](https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/) | Monotonic deques | Medium |
+| 17 | Count Number of Nice Subarrays | [1248](https://leetcode.com/problems/count-number-of-nice-subarrays/) | Exactly K / AtMost trick | Medium |
+| 18 | Binary Subarrays With Sum | [930](https://leetcode.com/problems/binary-subarrays-with-sum/) | Prefix sum / AtMost counting | Medium |
+| 19 | Subarray Product Less Than K | [713](https://leetcode.com/problems/subarray-product-less-than-k/) | Variable window + counting | Medium |
+| 20 | Maximum Erasure Value | [1695](https://leetcode.com/problems/maximum-erasure-value/) | Unique elements + running sum | Medium |
 
 ---
 
-# Variable-Size Window — Recognition
+## 5. What to Track Inside a Window
 
-Ask yourself:
+Choose the state based on what the problem asks you to maintain.
 
-1. Is the problem about a contiguous subarray or substring?
-2. Do I need the longest or shortest window?
-3. Does a condition determine when the window becomes invalid?
-4. Can I shrink from the left until the condition is satisfied?
+- Running sum — sum or average problems
+- Running count — vowels, zeros, or other qualifying elements
+- `HashSet` — uniqueness or membership
+- `Map<Character, Integer>` — character frequencies or distinct counts
+- `int[26]` — frequency when input is limited to lowercase English letters
+- Monotonic deque — window minimum/maximum
 
-If yes, consider Variable-Size Sliding Window.
+When removing an element from a frequency map:
+1. Decrement its frequency.
+2. If its frequency becomes zero, remove the key or decrement the distinct count.
 
 ---
 
-# Common Mistakes
+## 6. Common Mistakes
 
+- Applying Sliding Window to non-contiguous subsequences.
 - Recalculating the entire window after every movement.
 - Forgetting to remove the outgoing element.
-- Forgetting to add the incoming element.
-- Confusing subarray with subsequence.
-- Updating the answer before the window is valid.
-- Incorrectly moving `left`.
-- Using Sliding Window when elements do not need to be contiguous.
+- Shrinking before adding the incoming element.
+- Updating the answer when the window is invalid.
+- Confusing the conditions for longest and shortest windows.
+- Assuming every variable-size window works with negative numbers. For example, the usual sum-based shrinking approach for LC 209 relies on positive numbers.
 
 ---
 
-# Sliding Window Problems — Roadmap
+## 7. Problem-Solving Checklist
 
-## Fixed Size
+For every problem:
 
-- [x] LC 643 — Maximum Average Subarray I
-- [ ] LC 219 — Contains Duplicate II (HashSet Sliding Window approach)
-- [ ] LC 1456 — Maximum Number of Vowels in a Substring of Given Length
-- [ ] LC 567 — Permutation in String
-
-## Variable Size
-
-- [ ] LC 3 — Longest Substring Without Repeating Characters
-- [ ] LC 209 — Minimum Size Subarray Sum
-- [ ] LC 424 — Longest Repeating Character Replacement
-- [ ] LC 76 — Minimum Window Substring
+1. Understand the problem and constraints.
+2. Think of a brute-force solution first.
+3. Identify whether the elements must be contiguous.
+4. Decide whether the window is fixed-size or variable-size.
+5. Define exactly what state the window maintains.
+6. Decide when to expand and when to shrink.
+7. Decide when the answer should be updated.
+8. Write the Java solution independently.
+9. Dry-run edge cases.
+10. Analyze time and auxiliary space complexity.
 
 ---
 
-# Key Takeaways
+## 8. Progress
 
-- **Fixed window:** Window size remains constant.
-- **Variable window:** Window size changes based on a condition.
-- Sliding Window generally applies to **contiguous** elements.
-- The goal is to reuse previous window information instead of recalculating.
+- [x] Phase 1
+- [ ] Remaining problems in the roadmap
